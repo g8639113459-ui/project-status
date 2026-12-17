@@ -309,7 +309,9 @@ function render(st,cached){
    <p style="font-weight:500;font-size:12.5px;color:var(--soft);margin-top:8px;flex-wrap:wrap;gap:4px 12px;justify-content:flex-start">${DISPLAY_STAGES.map((s,i)=>counts[i]?`<span><b style="color:var(--ink)">${counts[i]}</b> ${esc(lbl(s))}</span>`:"").join("")}</p></div>`;
   if(!jobs.length){$("list").innerHTML=`<div class="msg" style="grid-column:1/-1"><b>No jobs on this project yet.</b>They will appear here as soon as work starts.</div>`}
   else{
-    const sorted=jobs.slice().sort((a,b)=>STG.indexOf(a.stage)-STG.indexOf(b.stage)||String(a.no).localeCompare(String(b.no),undefined,{numeric:true}));
+    // The client feed is in original append order. It omits private job timestamps.
+    // Take a copy so cache refreshes and repeated renders cannot flip the order.
+    const sorted=jobs.slice().reverse();
     $("list").innerHTML=sorted.map(j=>{
       const si=DISPLAY_STAGES.indexOf(j.stage),els=j.elements||[],tot=els.reduce((a,e)=>a+(+e.qty||0),0);
       const pics=(j.photos||[]).slice().reverse();
